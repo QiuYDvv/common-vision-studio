@@ -43,7 +43,7 @@ Issues = "https://github.com/QiuYDvv/common-vision-studio/issues"
 Source = "https://github.com/QiuYDvv/common-vision-studio"
 
 [project.optional-dependencies]
-production = ["waitress>=3,<4", "gunicorn>=23,<24; platform_system != 'Windows'"]
+production = ["waitress>=3,<4", "gunicorn>=23,<27; platform_system != 'Windows'"]
 inference = ["ultralytics>=8.4,<9", "ncnn"]
 dev = [
   "pytest>=8,<9",
