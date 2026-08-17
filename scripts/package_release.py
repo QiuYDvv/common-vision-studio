@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
 import stat
 import subprocess
+import tarfile
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -109,8 +111,8 @@ def excluded(path: Path, include_device_data: bool) -> bool:
     return False
 
 
-def tracked_files() -> list[Path]:
-    """Return files from this independent Git checkout, never from a directory walk."""
+def tracked_snapshot() -> list[tuple[Path, bytes]]:
+    """Return canonical file bytes from HEAD, never from a directory walk."""
 
     try:
         top_level = subprocess.run(
@@ -123,25 +125,39 @@ def tracked_files() -> list[Path]:
         raise RuntimeError("发布包必须从独立 Git 仓库构建") from exc
     if Path(top_level).resolve() != PROJECT_ROOT.resolve():
         raise RuntimeError("项目不是独立 Git 仓库；拒绝从上级仓库构建发布包")
-    result = subprocess.run(
-        ["git", "-C", str(PROJECT_ROOT), "ls-files", "-z"],
+    dirty = subprocess.run(
+        ["git", "-C", str(PROJECT_ROOT), "status", "--porcelain", "--untracked-files=no"],
         check=True,
         capture_output=True,
     )
-    relative_names = [name for name in result.stdout.decode("utf-8").split("\0") if name]
-    return [PROJECT_ROOT / name for name in relative_names if (PROJECT_ROOT / name).is_file()]
+    if dirty.stdout:
+        raise RuntimeError("tracked files differ from HEAD; commit or restore them before building a release")
+    snapshot = subprocess.run(
+        ["git", "-C", str(PROJECT_ROOT), "archive", "--format=tar", "HEAD"],
+        check=True,
+        capture_output=True,
+    )
+    files: list[tuple[Path, bytes]] = []
+    with tarfile.open(fileobj=io.BytesIO(snapshot.stdout), mode="r:") as archive:
+        for member in archive.getmembers():
+            if not member.isfile():
+                continue
+            source = archive.extractfile(member)
+            if source is None:
+                raise RuntimeError(f"unable to read tracked file from Git archive: {member.name}")
+            files.append((PROJECT_ROOT / member.name, source.read()))
+    return files
 
 
-def validate_source_file(path: Path) -> None:
+def validate_source_file(path: Path, data: bytes) -> None:
     relative = path.relative_to(PROJECT_ROOT).as_posix()
-    size = path.stat().st_size
-    if size > MAX_SOURCE_FILE_BYTES:
+    if len(data) > MAX_SOURCE_FILE_BYTES:
         raise RuntimeError(f"源码文件超过 10 MiB：{relative}")
     if path.suffix.lower() in FORBIDDEN_RELEASE_SUFFIXES:
         raise RuntimeError(f"源码仓库包含禁止发布的模型文件：{relative}")
     if path.suffix.lower() in TEXT_SUFFIXES or path.name in {"LICENSE", "NOTICE"}:
         try:
-            text = path.read_text(encoding="utf-8")
+            text = data.decode("utf-8")
         except UnicodeDecodeError as exc:
             raise RuntimeError(f"text source is not UTF-8: {relative}") from exc
         for label, pattern in FORBIDDEN_TEXT_PATTERNS:
@@ -168,13 +184,16 @@ def build(output_dir: Path, include_device_data: bool) -> tuple[Path, Path]:
     output_dir.mkdir(parents=True, exist_ok=True)
     output = output_dir / f"{prefix}.zip"
     records: list[dict[str, object]] = []
-    files = sorted(path for path in tracked_files() if not excluded(path, include_device_data))
-    for path in files:
-        validate_source_file(path)
+    files = sorted(
+        (path, data)
+        for path, data in tracked_snapshot()
+        if not excluded(path, include_device_data)
+    )
+    for path, data in files:
+        validate_source_file(path, data)
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9, allowZip64=True) as archive:
-        for path in files:
+        for path, data in files:
             relative = path.relative_to(PROJECT_ROOT).as_posix()
-            data = path.read_bytes()
             records.append({"path": relative, "size": len(data), "sha256": sha256(data)})
             executable = relative.startswith("scripts/") and path.suffix in {".py", ".sh"}
             archive.writestr(zip_info(f"{prefix}/{relative}", executable), data)
