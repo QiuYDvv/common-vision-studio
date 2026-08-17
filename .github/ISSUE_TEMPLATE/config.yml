@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Questions and ideas
-    url: https://github.com/QYD/common-vision-studio/discussions
+    url: https://github.com/QiuYDvv/common-vision-studio/discussions
     about: Use GitHub Discussions for setup questions and open-ended design ideas.
   - name: Security vulnerability
-    url: https://github.com/QYD/common-vision-studio/security/advisories/new
+    url: https://github.com/QiuYDvv/common-vision-studio/security/advisories/new
     about: Report vulnerabilities privately; never open a public issue.

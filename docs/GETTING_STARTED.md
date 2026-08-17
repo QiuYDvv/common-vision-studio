@@ -19,7 +19,7 @@ laser authorization off, and an isolated temporary data directory.
 ## Development checkout
 
 ```bash
-git clone https://github.com/QYD/common-vision-studio.git
+git clone https://github.com/QiuYDvv/common-vision-studio.git
 cd common-vision-studio
 python -m venv .venv
 # Linux/macOS: source .venv/bin/activate

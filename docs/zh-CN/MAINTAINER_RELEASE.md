@@ -14,7 +14,7 @@
 普通仓库设置可在 GitHub CLI 登录后执行：
 
 ```bash
-gh repo edit QYD/common-vision-studio \
+gh repo edit QiuYDvv/common-vision-studio \
   --enable-issues --enable-discussions \
   --add-topic computer-vision,opencv,raspberry-pi,edge-ai,robotics,camera-calibration,yolo,gimbal,flask,python
 ```
@@ -22,7 +22,7 @@ gh repo edit QYD/common-vision-studio \
 ## PyPI Trusted Publishing
 
 在 PyPI 创建 `common-vision-studio` 项目或 pending publisher，授权仓库
-`QYD/common-vision-studio`、工作流 `.github/workflows/release.yml` 和环境
+`QiuYDvv/common-vision-studio`、工作流 `.github/workflows/release.yml` 和环境
 `pypi`。GitHub 中不保存 PyPI API token。
 
 ## 发布 v1.2.0

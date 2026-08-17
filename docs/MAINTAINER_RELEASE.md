@@ -17,7 +17,7 @@ settings must be configured once after the first push.
 The non-security settings can be applied with GitHub CLI after authentication:
 
 ```bash
-gh repo edit QYD/common-vision-studio \
+gh repo edit QiuYDvv/common-vision-studio \
   --enable-issues --enable-discussions \
   --add-topic computer-vision,opencv,raspberry-pi,edge-ai,robotics,camera-calibration,yolo,gimbal,flask,python
 ```
@@ -25,7 +25,7 @@ gh repo edit QYD/common-vision-studio \
 ## PyPI Trusted Publishing
 
 Create the `common-vision-studio` project (or a pending publisher) on PyPI and
-authorize repository `QYD/common-vision-studio`, workflow
+authorize repository `QiuYDvv/common-vision-studio`, workflow
 `.github/workflows/release.yml`, environment `pypi`. No API token is stored in
 GitHub.
 

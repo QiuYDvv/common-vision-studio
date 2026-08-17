@@ -2,7 +2,7 @@
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-[![CI](https://github.com/QYD/common-vision-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/QYD/common-vision-studio/actions/workflows/ci.yml)
+[![CI](https://github.com/QiuYDvv/common-vision-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/QiuYDvv/common-vision-studio/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/common-vision-studio.svg)](https://pypi.org/project/common-vision-studio/)
 [![Python](https://img.shields.io/pypi/pyversions/common-vision-studio.svg)](https://pypi.org/project/common-vision-studio/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)

@@ -9,7 +9,7 @@ description = "Open-source edge vision workbench for acquisition, recognition, m
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
-authors = [{ name = "QYD" }]
+authors = [{ name = "QiuYDvv" }]
 keywords = [
   "computer-vision",
   "opencv",
@@ -37,10 +37,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/QYD/common-vision-studio"
-Documentation = "https://github.com/QYD/common-vision-studio/tree/main/docs"
-Issues = "https://github.com/QYD/common-vision-studio/issues"
-Source = "https://github.com/QYD/common-vision-studio"
+Homepage = "https://github.com/QiuYDvv/common-vision-studio"
+Documentation = "https://github.com/QiuYDvv/common-vision-studio/tree/main/docs"
+Issues = "https://github.com/QiuYDvv/common-vision-studio/issues"
+Source = "https://github.com/QiuYDvv/common-vision-studio"
 
 [project.optional-dependencies]
 production = ["waitress>=3,<4", "gunicorn>=23,<24; platform_system != 'Windows'"]
