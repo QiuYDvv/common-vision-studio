@@ -47,7 +47,7 @@ production = ["waitress>=3,<4", "gunicorn>=23,<24; platform_system != 'Windows'"
 inference = ["ultralytics>=8.4,<9", "ncnn"]
 dev = [
   "pytest>=8,<9",
-  "twine>=6,<7",
+  "twine>=6,<8",
   "ruff>=0.16,<1",
   "bandit>=1.9,<2",
   "build>=1.2,<2",
