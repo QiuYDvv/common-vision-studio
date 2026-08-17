@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from main_page.console import configure_utf8_stdio
+
 from .evaluator import evaluate
 
 
@@ -22,6 +24,7 @@ def _jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    configure_utf8_stdio()
     parser = argparse.ArgumentParser(description="Evaluate Common Vision predictions against ground truth JSONL")
     parser.add_argument("module", choices=("ball", "aiming", "navigation", "recognition"))
     parser.add_argument("dataset", type=Path)

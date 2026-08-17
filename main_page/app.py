@@ -42,6 +42,7 @@ from world_measurement_page.app import (
     create_blueprint as create_world_measurement_blueprint,
 )
 
+from .console import configure_utf8_stdio
 from .paths import RuntimePaths
 from .platform import MODULES, PlatformSettings, configure_logging, register_platform
 from .runtime import RuntimeSettings, argument_parser
@@ -316,6 +317,7 @@ def _serve(app: Flask, settings: RuntimeSettings) -> None:
 
 
 def main() -> None:
+    configure_utf8_stdio()
     defaults = RuntimeSettings.from_env()
     parser = argument_parser(defaults)
     parser.add_argument("--version", action="version", version=__version__)

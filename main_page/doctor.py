@@ -18,6 +18,7 @@ from typing import Any
 
 import numpy as np
 
+from .console import configure_utf8_stdio
 from .paths import RuntimePaths, default_data_dir
 from .runtime import RuntimeSettings
 from .version import PRODUCT_NAME, __version__
@@ -193,6 +194,7 @@ def report() -> dict[str, Any]:
 
 
 def main() -> None:
+    configure_utf8_stdio()
     parser = argparse.ArgumentParser(description="检查 Common Vision 的依赖、配置、目录和设备")
     parser.add_argument("--json", action="store_true", help="输出机器可读 JSON")
     parser.add_argument("--strict", action="store_true", help="存在可选项警告时也返回非零状态")
