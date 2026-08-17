@@ -122,6 +122,7 @@ def test_demo_app_never_opens_camera_or_serial(tmp_path: Path, monkeypatch) -> N
         response = app.test_client().get("/")
         assert response.status_code == 200
         assert b"DEMO / SYNTHETIC" in response.data
+        assert b"Synthetic target recognition scene" in response.data
 
         camera = app.extensions["common_vision_services"]["camera_capture"].local_service
         camera.start()
