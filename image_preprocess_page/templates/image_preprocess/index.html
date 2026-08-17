@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图像预处理</title>
+  <link rel="stylesheet" href="{{ url_for('image_preprocess.static', filename='style.css') }}">
+</head>
+<body data-base="{{ base_url }}">
+<main class="page">
+  <header class="header">
+    <div><h1>图像预处理</h1><p>调整亮度和局部对比度，观察图像进入算法前的变化。</p></div>
+    <div class="header-actions"><span id="source-status" class="status">样例图像</span><a class="button light" href="/">返回</a></div>
+  </header>
+
+  <section class="panel source-panel">
+    <div class="section-title"><h2>输入图像</h2><span id="source-name" class="muted">gradient</span></div>
+    <div class="source-actions">
+      <button id="camera-source" class="button light" type="button">使用摄像头</button>
+      <button id="camera-start" class="button" type="button">启动摄像头</button>
+      <button id="camera-stop" class="button light" type="button" disabled>停止</button>
+      <label class="file-button button light">上传图片<input id="upload" type="file" accept="image/*" hidden></label>
+      <label>内置样例<select id="sample"><option value="gradient">渐变光照</option><option value="shadow">阴影场景</option><option value="highlight">局部强光</option></select></label>
+    </div>
+    <p id="camera-message" class="message"></p>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><h2>处理后实时预览</h2><span class="muted">目标 12 FPS · 输出 ROI</span></div>
+    <div class="video-box">
+      <img id="live-video" alt="处理后实时预览" hidden>
+      <div id="live-empty">选择摄像头并启动采集</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><h2>预处理参数</h2><span class="muted">处理顺序：ROI → 背景校正 → Gamma → CLAHE</span></div>
+    <form id="settings-form" class="settings">
+      <div class="settings-section roi-section">
+        <div class="settings-section-head">
+          <div><h3>ROI 区域</h3><span id="roi-readout" class="muted">全图</span></div>
+          <label class="check"><input name="roi_enabled" type="checkbox">启用裁剪</label>
+        </div>
+        <div class="roi-layout">
+          <div id="roi-selector" class="roi-selector" tabindex="0" title="拖动选择 ROI" aria-label="ROI 选择画面">
+            <img id="roi-source-image" alt="ROI 选择画面" draggable="false">
+            <div id="roi-selection" class="roi-selection" hidden></div>
+            <div id="roi-empty" class="roi-empty">等待图像</div>
+          </div>
+          <div class="roi-controls">
+            <div class="control-grid two-columns">
+              <label>起点 X<input name="roi_x" type="number" min="0" max="10000" step="1" value="0"></label>
+              <label>起点 Y<input name="roi_y" type="number" min="0" max="10000" step="1" value="0"></label>
+              <label>宽度<input name="roi_width" type="number" min="0" max="10000" step="1" value="0"></label>
+              <label>高度<input name="roi_height" type="number" min="0" max="10000" step="1" value="0"></label>
+            </div>
+            <button id="roi-reset" class="button light" type="button">使用全图</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="processor-grid settings-section">
+        <section class="processor-group">
+          <div class="processor-head"><h3>背景校正</h3><label class="check"><input name="background_enabled" type="checkbox">启用</label></div>
+          <div class="control-grid two-columns">
+            <label>平滑 sigma<input name="background_sigma" type="number" min="0.5" max="200" step="0.5" value="21"></label>
+            <label>亮度偏移<input name="background_offset" type="number" min="-100" max="100" step="1" value="0"></label>
+          </div>
+        </section>
+        <section class="processor-group">
+          <div class="processor-head"><h3>Gamma</h3><label class="check"><input name="gamma_enabled" type="checkbox">启用</label></div>
+          <div class="control-grid"><label>Gamma 值<input name="gamma" type="number" min="0.1" max="4" step="0.05" value="1"></label></div>
+        </section>
+        <section class="processor-group">
+          <div class="processor-head"><h3>CLAHE</h3><label class="check"><input name="clahe_enabled" type="checkbox">启用</label></div>
+          <div class="control-grid two-columns">
+            <label>Clip limit<input name="clahe_clip_limit" type="number" min="0.1" max="40" step="0.1" value="2"></label>
+            <label>网格尺寸<input name="clahe_grid_size" type="number" min="2" max="32" step="1" value="8"></label>
+          </div>
+        </section>
+      </div>
+      <div class="form-actions"><button class="button" type="submit">应用参数</button></div>
+    </form>
+    <div class="profile-section settings-section">
+      <h3>参数配置</h3>
+      <div class="profile-row">
+        <label>已保存配置<select id="profile"><option value="">选择配置</option></select></label>
+        <button id="load-profile" class="button light" type="button" disabled>加载配置</button>
+        <label>配置名称<input id="profile-name" type="text" maxlength="40" placeholder="例如 match_default"></label>
+        <button id="save-profile" class="button light" type="button">保存配置</button>
+      </div>
+    </div>
+    <p id="message" class="message"></p>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><h2>处理结果</h2><span id="processing-status" class="muted">等待处理</span></div>
+    <div class="stage-grid">
+      <figure><img id="image-original" alt="带 ROI 框的原图"><figcaption>原图 / ROI 框</figcaption></figure>
+      <figure><img id="image-roi" alt="ROI 裁剪"><figcaption>ROI 裁剪输入</figcaption></figure>
+      <figure><img id="image-background" alt="背景校正"><figcaption>背景校正</figcaption></figure>
+      <figure><img id="image-gamma" alt="Gamma"><figcaption>Gamma</figcaption></figure>
+      <figure><img id="image-clahe" alt="CLAHE"><figcaption>CLAHE / 输出</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="panel analysis-grid">
+    <div><div class="section-title"><h2>亮度直方图</h2><span class="muted">原图 / 输出</span></div><img id="histogram" class="histogram" alt="亮度直方图"></div>
+    <div><div class="section-title"><h2>图像统计</h2><span id="size" class="muted">-</span></div><p id="roi-summary" class="muted"></p><table class="stats"><thead><tr><th>指标</th><th>ROI 输入</th><th>输出</th></tr></thead><tbody>
+      <tr><td>平均亮度</td><td id="original-mean">-</td><td id="output-mean">-</td></tr>
+      <tr><td>亮度标准差</td><td id="original-std">-</td><td id="output-std">-</td></tr>
+      <tr><td>欠曝比例</td><td id="original-dark">-</td><td id="output-dark">-</td></tr>
+      <tr><td>过曝比例</td><td id="original-bright">-</td><td id="output-bright">-</td></tr>
+    </tbody></table><p id="processing-time" class="muted"></p></div>
+  </section>
+</main>
+<script src="{{ url_for('image_preprocess.static', filename='app.js') }}"></script>
+</body>
+</html>

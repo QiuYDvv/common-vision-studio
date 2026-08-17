@@ -1,0 +1,49 @@
+name: Bug report
+description: Report a reproducible software defect without private device data.
+title: "[Bug]: "
+labels: [bug, triage]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include tokens, credentialed URLs, customer media, or unlicensed models.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "1.2.0"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python, installation method, camera backend, and relevant hardware.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted diagnostics
+      description: Paste relevant logs or `common-vision-doctor --json` after redaction.
+      render: shell
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety and privacy
+      options:
+        - label: I removed credentials, private media, model weights, and device secrets.
+          required: true
+        - label: I did not use this public form for a security vulnerability.
+          required: true

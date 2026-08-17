@@ -1,0 +1,141 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "common-vision-studio"
+dynamic = ["version"]
+description = "Open-source edge vision workbench for acquisition, recognition, measurement, control, and replay"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "QYD" }]
+keywords = [
+  "computer-vision",
+  "opencv",
+  "raspberry-pi",
+  "edge-ai",
+  "robotics",
+  "camera-calibration",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Web Environment",
+  "Intended Audience :: Manufacturing",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Image Processing",
+]
+dependencies = [
+  "Flask>=3.1,<4",
+  "numpy>=1.24,<3",
+  "opencv-python>=4.8,<5",
+  "platformdirs>=4,<5",
+  "pyserial>=3.5,<4",
+]
+
+[project.urls]
+Homepage = "https://github.com/QYD/common-vision-studio"
+Documentation = "https://github.com/QYD/common-vision-studio/tree/main/docs"
+Issues = "https://github.com/QYD/common-vision-studio/issues"
+Source = "https://github.com/QYD/common-vision-studio"
+
+[project.optional-dependencies]
+production = ["waitress>=3,<4", "gunicorn>=23,<24; platform_system != 'Windows'"]
+inference = ["ultralytics>=8.4,<9", "ncnn"]
+dev = [
+  "pytest>=8,<9",
+  "twine>=6,<7",
+  "ruff>=0.16,<1",
+  "bandit>=1.9,<2",
+  "build>=1.2,<2",
+  "pybind11>=3,<4",
+  "cmake>=3.18,<5",
+  "ninja>=1.11,<2",
+]
+
+[project.scripts]
+common-vision = "main_page.app:main"
+common-vision-doctor = "main_page.doctor:main"
+common-vision-eval = "vision_eval.cli:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.dynamic]
+version = { attr = "main_page.version.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = [
+  "a4_vision_desktop*",
+  "aiming_target_page*",
+  "ball_tracking_desktop*",
+  "ball_tracking_page*",
+  "camera_calibration_page*",
+  "camera_capture_page*",
+  "gimbal_comm*",
+  "gimbal_control_page*",
+  "image_preprocess_page*",
+  "main_page*",
+  "recognition_core*",
+  "record_replay_page*",
+  "session_core*",
+  "target_recognition_page*",
+  "vehicle_navigation_page*",
+  "video_source_page*",
+  "vision_core*",
+  "vision_eval*",
+  "world_geometry_core*",
+  "world_measurement_page*",
+]
+
+[tool.setuptools.package-data]
+"*" = ["templates/*.html", "templates/**/*.html", "static/*.css", "static/*.js", "config/*.json", "*.md"]
+"gimbal_comm" = ["firmware/*.c", "firmware/*.h", "firmware/*.md"]
+"ball_tracking_page" = ["cpp/CMakeLists.txt", "cpp/*.cpp", "cpp/*.ps1", "cpp/*.sh", "models/README.md"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+markers = [
+  "native: requires a compiled native backend or host compiler",
+  "hardware: requires physical camera, serial, motor, gimbal, or laser hardware",
+]
+testpaths = [
+  "a4_vision_desktop/tests",
+  "aiming_target_page/tests",
+  "ball_tracking_desktop/tests",
+  "ball_tracking_page/tests",
+  "camera_calibration_page/tests",
+  "camera_capture_page/tests",
+  "gimbal_comm/tests",
+  "gimbal_control_page/tests",
+  "main_page/tests",
+  "record_replay_page/tests",
+  "target_recognition_page/tests",
+  "vehicle_navigation_page/tests",
+  "video_source_page/tests",
+  "vision_core/tests",
+  "vision_eval/tests",
+  "world_geometry_core/tests",
+  "world_measurement_page/tests",
+]
+
+[tool.bandit]
+exclude_dirs = [".git", ".venv", "build", "dist", "tests"]
+skips = ["B101"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+exclude = [
+  "**/__pycache__",
+  "ball_tracking_page/cpp/build",
+  "ball_tracking_page/cpp/build/**",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+ignore = ["E501"]

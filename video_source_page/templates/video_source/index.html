@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>视频源管理</title>
+  <link rel="stylesheet" href="{{ url_for('video_source.static', filename='style.css') }}">
+</head>
+<body data-base="{{ base_url }}">
+<main class="page">
+  <header class="header">
+    <div><h1>视频源管理</h1><p>统一选择本地摄像头、视频文件和无线网络流。</p></div>
+    <div class="header-actions"><span id="connection" class="badge stopped">未启动</span><a class="button light" href="/">返回</a></div>
+  </header>
+
+  <section class="panel">
+    <div class="section-title"><h2>系统视频源</h2><span id="source-id" class="muted">local-camera</span></div>
+    <form id="source-form" class="settings">
+      <label>源类型<select name="kind" id="kind">
+        <option value="local">本地 USB / CSI</option>
+        <option value="file">本地视频文件</option>
+        <option value="rtsp">RTSP</option>
+        <option value="mjpeg">MJPEG / HTTP</option>
+        <option value="udp">UDP 图传</option>
+      </select></label>
+      <label class="wide source-uri">地址或文件<input name="uri" id="uri" autocomplete="off" placeholder="rtsp://user:password@host/stream"></label>
+      <label class="rtsp-field">RTSP 传输<select name="rtsp_transport"><option value="tcp">TCP 稳定优先</option><option value="udp">UDP 延迟优先</option></select></label>
+      <label class="udp-field">UDP 格式<select name="udp_format"><option value="mpegts">MPEG-TS</option><option value="h264">裸 H264</option><option value="hevc">裸 H265/HEVC</option><option value="rtp_sdp">RTP / SDP 文件</option></select></label>
+      <label class="file-field check"><input name="file_loop" type="checkbox">循环播放</label>
+      <label class="file-field check"><input name="file_realtime" type="checkbox" checked>按原始速度播放</label>
+      <label>连接超时(s)<input name="open_timeout_seconds" type="number" min="0.2" step="0.1" value="5"></label>
+      <label>断流超时(s)<input name="stall_timeout_seconds" type="number" min="0.2" step="0.1" value="1.5"></label>
+      <label>初始重连(s)<input name="reconnect_initial_seconds" type="number" min="0.1" step="0.1" value="0.5"></label>
+      <label>最大重连(s)<input name="reconnect_max_seconds" type="number" min="0.2" step="0.5" value="10"></label>
+      <label>源 FPS（0自动）<input name="expected_fps" type="number" min="0" step="0.1" value="0"></label>
+      <label>输出 FPS（0保持）<input name="output_fps" type="number" min="0" step="0.1" value="0"></label>
+      <label>输出宽（0保持）<input name="output_width" type="number" min="0" step="1" value="0"></label>
+      <label>输出高（0保持）<input name="output_height" type="number" min="0" step="1" value="0"></label>
+      <label>预览 FPS<input name="preview_fps" type="number" min="1" step="1" value="12"></label>
+      <label>画面过期(ms)<input name="max_frame_age_ms" type="number" min="50" step="50" value="1000"></label>
+    </form>
+    <div class="actions">
+      <button id="connect" class="button" type="button">应用并连接</button>
+      <button id="disconnect" class="button danger" type="button">断开</button>
+    </div>
+    <p class="hint">文件和 RTP SDP 放在 <code>video_source_page/data/videos/</code>。RTSP/MJPEG 地址中的凭据不会在状态接口中回显。</p>
+    <p id="message" class="message"></p>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><h2>实时预览</h2><span id="frame-freshness" class="muted">无有效帧</span></div>
+    <div class="video-box"><img id="video" alt="系统视频源" hidden><div id="video-empty">连接视频源后显示画面</div></div>
+    <p id="source-error" class="message error"></p>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><h2>链路与性能</h2><span id="source-state" class="muted">stopped</span></div>
+    <div class="metrics">
+      <div><span>实际 FPS</span><strong id="actual-fps">-</strong></div>
+      <div><span>帧年龄</span><strong id="frame-age">-</strong></div>
+      <div><span>平均读取等待</span><strong id="read-latency">-</strong></div>
+      <div><span>帧间隔</span><strong id="frame-interval">-</strong></div>
+      <div><span>帧间抖动</span><strong id="jitter">-</strong></div>
+      <div><span>估算丢帧</span><strong id="drops">-</strong></div>
+      <div><span>队列主动丢帧</span><strong id="queue-drops">-</strong></div>
+      <div><span>重连次数</span><strong id="reconnects">-</strong></div>
+      <div><span>连接代次</span><strong id="generation">-</strong></div>
+      <div><span>分辨率/编码</span><strong id="stream-info">-</strong></div>
+      <div><span>使用者</span><strong id="leases">-</strong></div>
+      <div><span>结果状态</span><strong id="stale">STALE</strong></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><h2>本机文件与配置档</h2><button id="reload-files" class="link-button" type="button">刷新</button></div>
+    <div class="profile-row"><select id="media-files"><option value="">选择 data/videos 中的文件</option></select><button id="use-file" class="button light" type="button">填入地址</button></div>
+    <div class="profile-row"><input id="profile-name" placeholder="配置名称"><button id="save-profile" class="button light" type="button">保存当前配置</button></div>
+    <div id="profiles" class="profiles"><span class="muted">暂无配置</span></div>
+  </section>
+</main>
+<script src="{{ url_for('video_source.static', filename='app.js') }}"></script>
+</body>
+</html>

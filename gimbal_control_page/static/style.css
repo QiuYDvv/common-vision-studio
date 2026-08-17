@@ -1,0 +1,33 @@
+:root { color: #243038; background: #f4f7f8; font: 16px/1.5 Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.page { width: min(900px, calc(100% - 32px)); margin: 32px auto 64px; }
+.page-header { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; margin-bottom: 20px; }
+.page-header a { color: #087f8c; text-decoration: none; font-size: 14px; }
+h1 { margin: 8px 0 4px; font-size: 28px; }
+h2 { margin: 0; font-size: 19px; }
+p { margin: 0; color: #69777e; }
+.status { padding: 6px 10px; border-radius: 4px; background: #e5ecee; color: #526168; white-space: nowrap; }
+.status.good { background: #d9f0df; color: #176b37; }
+.status.bad { background: #f8dada; color: #963333; }
+.panel { margin-top: 16px; padding: 18px; background: #fff; border: 1px solid #d8e0e3; border-radius: 4px; }
+.grid { display: grid; gap: 14px 24px; }
+.grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid .wide { grid-column: 1 / -1; }
+.label { display: block; color: #69777e; font-size: 13px; }
+strong { display: block; margin-top: 2px; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+button { border: 0; border-radius: 4px; padding: 10px 14px; color: #fff; background: #087f8c; cursor: pointer; font: inherit; }
+button.secondary { background: #6d7a80; }
+button.warning { background: #b87916; }
+button.danger { background: #a33a3a; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.section-title { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; margin-bottom: 16px; }
+.muted { color: #69777e; font-size: 13px; }
+.control-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+label { display: grid; gap: 7px; color: #526168; }
+output { color: #087f8c; font-weight: 700; }
+input[type="range"] { width: 100%; accent-color: #087f8c; }
+.checks { display: flex; flex-wrap: wrap; gap: 12px 22px; margin-top: 18px; }
+.checks label { display: flex; align-items: center; gap: 7px; }
+@media (max-width: 620px) { .page-header, .control-grid { display: block; } .page-header .status { display: inline-block; margin-top: 14px; } .control-grid label + label { margin-top: 16px; } .grid.two { grid-template-columns: 1fr; } }

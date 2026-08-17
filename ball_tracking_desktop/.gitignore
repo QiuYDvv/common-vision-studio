@@ -1,0 +1,6 @@
+assets/models/*
+assets/calibration/*
+assets/background/*
+!assets/models/.gitkeep
+!assets/calibration/.gitkeep
+!assets/background/.gitkeep

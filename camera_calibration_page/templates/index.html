@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>相机标定</title>
+  <link rel="stylesheet" href="{{ url_for('camera_calibration.static', filename='style.css') }}">
+</head>
+<body data-base="{{ base_url }}">
+  <main class="page">
+    <header class="header">
+      <div>
+        <h1>相机标定</h1>
+        <p>实时预览棋盘格，采集照片并计算相机内参。</p>
+      </div>
+      <div class="header-right">
+        <a class="button light" href="/">返回主页面</a>
+        <span id="connection">正在连接</span>
+        <button id="camera-toggle" class="button light" type="button">启动相机</button>
+      </div>
+    </header>
+
+    <section class="preview-section">
+      <div class="section-title">
+        <h2>1. 实时预览</h2>
+        <span id="detection" class="tag">等待画面</span>
+      </div>
+      <div class="video-box">
+        <img id="video" src="{{ base_url }}/video_feed" alt="摄像头画面">
+        <div id="video-empty" class="video-empty" hidden>没有视频帧，请启动相机。</div>
+      </div>
+      <p id="camera-message" class="hint"></p>
+    </section>
+
+    <div class="columns">
+      <section class="card">
+        <div class="section-title"><h2>2. 参数</h2></div>
+        <form id="settings-form">
+          <div class="fields">
+            <label>横向内角点<input name="pattern_cols" type="number" min="2" value="9" required></label>
+            <label>纵向内角点<input name="pattern_rows" type="number" min="2" value="6" required></label>
+            <label>方格边长(mm)<input name="square_size" type="number" min="0.01" step="0.1" value="25" required></label>
+            <label>最少图片<input name="min_images" type="number" min="3" value="10" required></label>
+            <label>摄像头编号<input name="camera_index" type="number" min="0" value="0" required></label>
+            <label>摄像头后端<select name="camera_backend"><option value="picamera2">Picamera2 / 树莓派</option><option value="opencv">OpenCV / USB</option></select></label>
+            <label>宽度<input name="width" type="number" min="160" value="1280" required></label>
+            <label>高度<input name="height" type="number" min="120" value="720" required></label>
+            <label>RMS 上限(px)<input name="max_rms_error_px" type="number" min="0.01" step="0.01" value="1.25" required></label>
+            <label>平均误差上限(px)<input name="max_mean_error_px" type="number" min="0.01" step="0.01" value="1.0" required></label>
+            <label>单图误差上限(px)<input name="max_view_error_px" type="number" min="0.01" step="0.01" value="2.0" required></label>
+            <label>位置覆盖率下限<input name="min_grid_coverage" type="number" min="0" max="1" step="0.01" value="0.25" required></label>
+            <label>尺度跨度下限<input name="min_scale_span" type="number" min="0" max="1" step="0.01" value="0.08" required></label>
+            <label>角度跨度下限(°)<input name="min_angle_span_deg" type="number" min="0" max="180" step="1" value="12" required></label>
+          </div>
+          <label class="check"><input name="reject_duplicate_views" type="checkbox" checked>拒绝重复/近似相同姿态</label>
+          <button class="button" type="submit">应用参数</button>
+        </form>
+        <p class="hint">填写的是棋盘格内角点数量，不是方格数量。</p>
+      </section>
+
+      <section class="card">
+        <div class="section-title"><h2>3. 采集照片</h2><strong><span id="count">0</span> 张</strong></div>
+        <div class="actions">
+          <button id="capture" class="button primary" type="button" disabled>保存当前帧</button>
+          <button id="undo" class="button light" type="button" disabled>撤销上一张</button>
+          <button id="clear" class="button danger" type="button">清空</button>
+        </div>
+        <p id="capture-message" class="hint"></p>
+        <div id="captures" class="captures"></div>
+      </section>
+    </div>
+
+    <section class="card calibration-card">
+      <div class="section-title"><h2>4. 执行标定</h2><span id="progress">0 / 10</span></div>
+      <button id="calibrate" class="button primary" type="button" disabled>开始标定</button>
+      <p id="calibration-message" class="hint">采集足够照片后开始。</p>
+      <div id="result" hidden>
+        <div class="result-grid">
+          <div><span>RMS</span><strong id="rms">-</strong> px</div>
+          <div><span>平均 RMSE</span><strong id="mean">-</strong> px</div>
+          <div><span>最大 RMSE</span><strong id="max">-</strong> px</div>
+          <div><span>质量等级</span><strong id="quality-grade">-</strong></div>
+        </div>
+        <p><span id="quality-status" class="tag">等待质量检查</span></p>
+        <p id="quality-issues" class="hint"></p>
+        <h3>camera_matrix</h3>
+        <pre id="matrix"></pre>
+        <div id="comparison" class="comparison" hidden>
+          <div class="section-title">
+            <h3>畸变校正对比</h3>
+            <label>选择照片<select id="comparison-capture"></select></label>
+          </div>
+          <div class="compare-grid">
+            <figure><figcaption>原图</figcaption><img id="comparison-original" alt="原始标定照片"></figure>
+            <figure><figcaption>校正后</figcaption><img id="comparison-undistorted" alt="畸变校正后的标定照片"></figure>
+          </div>
+          <p id="comparison-message" class="hint"></p>
+        </div>
+        <a href="{{ base_url }}/api/calibration/download">下载 calibration_result.npz</a>
+      </div>
+    </section>
+  </main>
+  <script src="{{ url_for('camera_calibration.static', filename='app.js') }}?v=undistort-20260728"></script>
+</body>
+</html>

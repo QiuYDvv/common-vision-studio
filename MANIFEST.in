@@ -1,0 +1,15 @@
+include README.md README.zh-CN.md CHANGELOG.md SECURITY.md SECURITY.zh-CN.md
+include LICENSE NOTICE MODEL_LICENSES.md CONTRIBUTING.md CODE_OF_CONDUCT.md ROADMAP.md SUPPORT.md
+include requirements*.txt
+recursive-include docs *.md
+recursive-include docs/assets *.gif *.png
+recursive-include .github *.yml *.md
+recursive-include deploy *.py *.service *.conf
+recursive-include scripts *.py *.sh
+recursive-include */templates *.html
+recursive-include */static *.css *.js
+recursive-include ball_tracking_page/cpp CMakeLists.txt *.cpp *.sh *.ps1
+recursive-include gimbal_comm/firmware *.c *.h *.md
+recursive-include */config *.json
+global-exclude *.py[cod] __pycache__ *.pyd *.so *.dll
+prune ball_tracking_page/cpp/build

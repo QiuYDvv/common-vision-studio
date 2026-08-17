@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08131f">
+  <meta name="description" content="Common Vision Studio 边缘视觉采集、算法、控制与回放平台">
+  <title>{{ product.product_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="{{ product.product_name }} 首页">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span><strong>{{ product.product_name }}</strong><small>EDGE VISION CONTROL</small></span>
+    </a>
+    <div class="topbar-meta">
+      <span class="environment">{{ product.environment|upper }}</span>
+      <span id="platform-state" class="platform-state"><i></i><span>正在连接</span></span>
+      <span class="version">v{{ product.version }}</span>
+    </div>
+  </header>
+
+  {% if product.environment == 'demo' %}
+  <div class="demo-banner" role="status">
+    DEMO / SYNTHETIC · No camera, serial port, motor, gimbal, or laser output is active.
+  </div>
+  {% endif %}
+
+  <main id="main-content" class="shell" data-status-url="{{ url_for('system_status') }}">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="eyebrow">统一视觉任务工作台</p>
+        <h1 id="page-title">从画面采集到闭环控制，<br><span>在一个平台完成。</span></h1>
+        <p class="hero-description">管理摄像头、算法、世界坐标、车辆导航与云台链路；保留可复现的参数快照和任务记录。</p>
+      </div>
+      <aside class="system-summary" aria-label="系统概要">
+        <div class="summary-heading"><span>运行概览</span><time id="server-time">--:--:--</time></div>
+        <div class="summary-grid">
+          <div><strong id="modules-online">--</strong><span>模块正常</span></div>
+          <div><strong id="modules-running">--</strong><span>正在运行</span></div>
+          <div><strong id="request-total">--</strong><span>请求总数</span></div>
+          <div><strong id="uptime">--</strong><span>连续运行</span></div>
+        </div>
+        <p id="summary-message" class="summary-message">正在读取服务状态…</p>
+      </aside>
+    </section>
+
+    <section class="workspace" aria-labelledby="workspace-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">WORKSPACE</p><h2 id="workspace-title">功能中心</h2></div>
+        <p>每个功能均可独立启动，按需占用共享视频源。</p>
+      </div>
+
+      {% set state = namespace(group='') %}
+      {% for module in modules %}
+        {% if module.group != state.group %}
+          {% if not loop.first %}</div>{% endif %}
+          <h3 class="group-title">{{ module.group }}</h3>
+          <div class="module-grid">
+          {% set state.group = module.group %}
+        {% endif %}
+        <a class="module-card" href="{{ module.href }}" data-module-key="{{ module.key }}">
+          <span class="module-mark" aria-hidden="true">{{ module.mark }}</span>
+          <span class="module-copy"><strong>{{ module.title }}</strong><small>{{ module.description }}</small></span>
+          <span class="module-status" data-module-status><i></i><span>待机</span></span>
+          <span class="module-arrow" aria-hidden="true">→</span>
+        </a>
+        {% if loop.last %}</div>{% endif %}
+      {% endfor %}
+    </section>
+
+    <footer class="footer">
+      <span>{{ product.product_name }} · {{ 'Safe Synthetic Demo' if product.environment == 'demo' else 'Production Runtime' }}</span>
+      <span>健康检查 <a href="/healthz">/healthz</a> · 就绪检查 <a href="/readyz">/readyz</a></span>
+    </footer>
+  </main>
+  <noscript><div class="noscript">启用 JavaScript 后可显示实时模块状态；所有功能入口仍可直接使用。</div></noscript>
+</body>
+</html>

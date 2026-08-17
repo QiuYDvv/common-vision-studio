@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>录制、回放与配置管理</title>
+  <link rel="stylesheet" href="{{ url_for('record_replay.static', filename='style.css') }}">
+</head>
+<body data-base-url="{{ base_url }}">
+  <header class="topbar">
+    <div>
+      <a href="/" class="back">← 返回主页面</a>
+      <h1>录制、回放与配置管理</h1>
+      <p>同步保存原始画面、算法结果、串口数据和完整配置快照。</p>
+    </div>
+    <div class="status-row">
+      <span id="recordState" class="pill">未录制</span>
+      <span id="diskState" class="pill">磁盘 --</span>
+      <span id="replayState" class="pill">回放空闲</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>现场录制</h2>
+      <div class="form-grid">
+        <label>会话名称<input id="sessionName" value="现场会话"></label>
+        <label>源视频 FPS<input id="sourceFps" type="number" min="1" max="240" value="60"></label>
+        <label>处理视频 FPS<input id="processedFps" type="number" min="1" max="120" value="12"></label>
+        <label>备注<input id="sessionNotes" placeholder="地点、任务、异常现象"></label>
+      </div>
+      <div class="checks">
+        <label><input id="recordSource" type="checkbox" checked>原始画面</label>
+        <label><input id="recordProcessed" type="checkbox" checked>处理画面</label>
+        <label><input id="recordSerial" type="checkbox" checked>串口数据</label>
+      </div>
+      <div id="moduleChecks" class="checks"></div>
+      <div class="actions">
+        <button id="startRecord" class="primary">开始录制</button>
+        <button id="stopRecord" class="danger">停止并保存</button>
+      </div>
+      <div id="recordMetrics" class="metrics"></div>
+    </section>
+
+    <section class="panel wide">
+      <h2>会话库与同步回放</h2>
+      <div class="split">
+        <div>
+          <div class="row"><select id="sessionSelect"></select><button id="refreshSessions">刷新</button><button id="deleteSession" class="danger" type="button" disabled>删除录制</button></div>
+          <div id="sessionInfo" class="info"></div>
+          <div class="playback-toolbar">
+            <div class="playback-actions">
+              <button id="playback-first" type="button">首帧</button>
+              <button id="playback-toggle" class="primary" type="button">开始</button>
+              <button id="playback-last" type="button">末帧</button>
+            </div>
+            <label class="track-picker">显示轨道<select id="playback-track"></select></label>
+            <label class="speed-picker">速度<select id="playback-speed"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></label>
+            <div class="seek-row"><input id="playback-seek" type="range" min="0" max="0" value="0" step="1"><span id="playback-time">0:00.000 / 0:00.000</span></div>
+          </div>
+          <img id="playback" class="playback" alt="选择会话后播放原始画面" hidden>
+        </div>
+        <div>
+          <h3>时间线</h3>
+          <div id="timeline" class="timeline"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>任务预设与配置包</h2>
+      <div class="form-grid">
+        <label>预设名称<input id="presetName" placeholder="例如 indoor-navigation-v3"></label>
+        <label>说明<input id="presetNotes" placeholder="适用现场与修改原因"></label>
+      </div>
+      <div class="checks"><label><input id="fullBundle" type="checkbox">完整包（包含模型权重）</label></div>
+      <p class="hint">导入只校验并保存，点击“应用”后才会切换参数；视频源凭据不会写入配置包。</p>
+      <div class="actions">
+        <button id="savePreset" class="primary">保存当前全部参数</button>
+        <label class="file-button">导入 .cvconfig<input id="importPreset" type="file" accept=".cvconfig,.zip"></label>
+      </div>
+      <div id="presetList" class="list"></div>
+    </section>
+
+    <section class="panel">
+      <h2>离线重跑与 A/B 对比</h2>
+      <div class="form-grid">
+        <label>录像会话<select id="replaySession"></select></label>
+        <label>算法<select id="replayModule"></select></label>
+        <label>参数预设<select id="replayPreset"><option value="">当前参数快照</option></select></label>
+        <label>最大帧数<input id="maxFrames" type="number" min="1" placeholder="留空表示全部"></label>
+      </div>
+      <button id="startReplay" class="primary">开始无硬件离线重跑</button>
+      <p class="hint">诊断得分用于比较运行稳定性、检测表现和耗时；没有人工标注时不代表准确率。</p>
+      <div id="runList" class="list"></div>
+      <div class="row compare-row">
+        <select id="runA"></select><span>对比</span><select id="runB"></select>
+        <button id="compareRuns">生成报告</button>
+      </div>
+      <div id="compareReport" class="compare-report">
+        <div class="report-empty">尚未生成对比报告。</div>
+      </div>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <script src="{{ url_for('record_replay.static', filename='app.js') }}"></script>
+</body>
+</html>

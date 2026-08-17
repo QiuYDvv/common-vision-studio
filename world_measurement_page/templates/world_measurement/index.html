@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>世界坐标测量</title>
+  <link rel="stylesheet" href="{{ url_for('world_measurement.static', filename='style.css') }}">
+</head>
+<body data-base-url="{{ base_url }}">
+  <header>
+    <div>
+      <h1>世界坐标测量</h1>
+      <p>内参、去畸变、地面映射、PnP、尺寸测距和坐标可视化</p>
+    </div>
+    <a href="/">返回主页面</a>
+  </header>
+
+  <main>
+    <section class="toolbar card">
+      <button id="start">启动测量</button>
+      <button id="stop" class="secondary">停止</button>
+      <button id="reload" class="secondary">重新加载标定</button>
+      <label><input id="undistort" type="checkbox"> 去畸变预览</label>
+      <label><input id="grid" type="checkbox" checked> 场地网格</label>
+      <span id="running" class="badge">未运行</span>
+    </section>
+
+    <section class="status-grid">
+      <article class="card"><h2>相机内参</h2><div id="intrinsics">加载中</div></article>
+      <article class="card"><h2>安装外参</h2><div id="extrinsics">加载中</div></article>
+      <article class="card"><h2>测量能力</h2><div id="capability">加载中</div></article>
+    </section>
+
+    <section class="views">
+      <article class="card video-card">
+        <div class="section-title">
+          <h2>实时坐标画面</h2>
+          <select id="click-mode">
+            <option value="measure">点击测量</option>
+            <option value="mount">采集安装标定四角</option>
+            <option value="ground">采集地面对应点</option>
+          </select>
+        </div>
+        <div class="video-wrap"><img id="video" alt="实时画面，启动后可点击测量"></div>
+        <p id="click-state" class="hint">点击画面测量地面坐标。</p>
+      </article>
+      <article class="card bird-card">
+        <h2>车辆坐标鸟瞰</h2>
+        <img id="birdseye" alt="鸟瞰坐标图">
+      </article>
+    </section>
+
+    <section class="card measurement-card">
+      <h2>最新测量</h2>
+      <div id="measurement" class="measurement empty">尚未测量</div>
+    </section>
+
+    <section class="calibration-grid">
+      <article class="card">
+        <h2>摄像头高度/俯角标定</h2>
+        <p class="hint">将矩形标定板平放在地面，按“原点、+X、+X+Y、+Y”顺序点击四角。</p>
+        <div class="fields two">
+          <label>板 X 尺寸（m）<input id="board-width" type="number" value="0.297" min="0.001" step="0.001"></label>
+          <label>板 Y 尺寸（m）<input id="board-height" type="number" value="0.210" min="0.001" step="0.001"></label>
+        </div>
+        <div class="actions"><button id="mount-calibrate">计算安装外参</button><button id="mount-clear" class="secondary">清除点</button></div>
+        <pre id="mount-points">[]</pre>
+      </article>
+
+      <article class="card">
+        <h2>已知场地点单应性</h2>
+        <p class="hint">先选择“采集地面对应点”并点击至少四点，再按相同顺序填写场地 X,Y。</p>
+        <label>场地坐标，每行 X,Y（m）
+          <textarea id="ground-coordinates" rows="5" placeholder="0,0&#10;1,0&#10;1,1&#10;0,1"></textarea>
+        </label>
+        <div class="actions"><button id="ground-calibrate">计算地面单应性</button><button id="ground-clear" class="secondary">清除点</button></div>
+        <pre id="ground-points">[]</pre>
+      </article>
+
+      <article class="card">
+        <h2>已知尺寸近似测距</h2>
+        <div class="fields four">
+          <label>x_min<input id="bbox-x1" type="number" value="100"></label>
+          <label>y_min<input id="bbox-y1" type="number" value="100"></label>
+          <label>x_max<input id="bbox-x2" type="number" value="200"></label>
+          <label>y_max<input id="bbox-y2" type="number" value="200"></label>
+        </div>
+        <div class="fields two">
+          <label>实际宽度（m）<input id="physical-width" type="number" value="0.05" min="0" step="0.001"></label>
+          <label>实际高度（m）<input id="physical-height" type="number" value="0" min="0" step="0.001"></label>
+        </div>
+        <button id="range">估算距离</button>
+        <p class="hint">边界框测距属于低精度结果；具有可靠四角时应使用 PnP。</p>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>标定与错误信息</h2>
+      <pre id="diagnostics">加载中</pre>
+    </section>
+  </main>
+  <script src="{{ url_for('world_measurement.static', filename='app.js') }}"></script>
+</body>
+</html>

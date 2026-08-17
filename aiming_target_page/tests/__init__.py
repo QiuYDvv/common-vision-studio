@@ -1,0 +1,1 @@
+"""Aiming target page tests."""

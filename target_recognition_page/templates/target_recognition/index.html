@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>通用目标识别</title>
+  <link rel="stylesheet" href="{{ url_for('target_recognition.static', filename='style.css') }}">
+</head>
+<body data-base-url="{{ base_url }}">
+  <header>
+    <div><h1>通用目标识别</h1><p>色块、轮廓、字符、QR、标志、模板与 YOLO 使用统一结果接口</p></div>
+    <a href="/">返回主页</a>
+  </header>
+  <main>
+    <section class="viewer panel">
+      <div class="toolbar">
+        <button id="startButton">启动识别</button>
+        <button id="stopButton" class="secondary">停止识别</button>
+        <button id="reloadButton" class="secondary">重新扫描资源</button>
+        <span id="summary">未运行</span>
+      </div>
+      <div class="video-wrap"><img id="video" alt="识别画面"></div>
+      <p class="hint">停止识别只会停止本页消费者线程，不会关闭可能被其他页面使用的共享摄像头。</p>
+    </section>
+    <aside class="controls panel">
+      <h2>识别器</h2>
+      <div id="recognizers"></div>
+      <h2>YOLO 模型</h2>
+      <div class="model-row"><select id="modelSelect"></select><button id="modelButton">预热并切换</button></div>
+      <p id="modelState" class="hint">可选能力未启用 / Optional capability disabled</p>
+      <h2>系统状态</h2>
+      <dl id="systemState"></dl>
+    </aside>
+    <section class="results panel">
+      <div class="result-title"><h2>统一目标结果</h2><span>GET {{ base_url }}/api/results/latest</span></div>
+      <div class="table-wrap">
+        <table><thead><tr><th>ID</th><th>类别</th><th>中心</th><th>置信度</th><th>距离</th><th>后端</th><th>附加信息</th></tr></thead><tbody id="targets"></tbody></table>
+      </div>
+      <details><summary>原始 JSON</summary><pre id="rawJson">{}</pre></details>
+    </section>
+  </main>
+  <script src="{{ url_for('target_recognition.static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>相机采集</title>
+  <link rel="stylesheet" href="{{ url_for('camera_capture.static', filename='style.css') }}">
+</head>
+<body data-base="{{ base_url }}">
+<main class="page">
+  <header class="header">
+    <div><h1>相机采集</h1><p>预览图像并检查采集性能。</p></div>
+    <div class="header-actions">
+      <span id="connection" class="status">未启动</span>
+      <a class="button light" href="/">返回</a>
+    </div>
+  </header>
+  <section class="panel">
+    <div class="section-title"><h2>实时预览</h2><span id="backend" class="muted">-</span></div>
+    <div class="video-box">
+      <img id="video" alt="摄像头画面" hidden>
+      <div id="video-empty">点击启动采集</div>
+    </div>
+    <p id="camera-error" class="message"></p>
+  </section>
+  <section class="panel">
+    <div class="section-title"><h2>控制状态</h2><span class="muted">设备反馈</span></div>
+    <table class="controls"><thead><tr><th>控制</th><th>模式</th><th>请求值</th><th>实际值</th></tr></thead><tbody>
+      <tr id="control-resolution"><td>分辨率</td><td class="mode">-</td><td class="requested">-</td><td class="actual">-</td></tr>
+      <tr id="control-fps"><td>FPS</td><td class="mode">-</td><td class="requested">-</td><td class="actual">-</td></tr>
+      <tr id="control-exposure"><td>曝光</td><td class="mode">-</td><td class="requested">-</td><td class="actual">-</td></tr>
+      <tr id="control-white_balance"><td>白平衡</td><td class="mode">-</td><td class="requested">-</td><td class="actual">-</td></tr>
+      <tr id="control-gain"><td>增益</td><td class="mode">-</td><td class="requested">-</td><td class="actual">-</td></tr>
+    </tbody></table>
+  </section>
+  <section class="panel">
+    <div class="section-title"><h2>采集参数</h2><span class="muted">0 表示自动</span></div>
+    <form id="settings-form" class="settings">
+      <label>后端<select name="camera_backend">
+        <option value="picamera2">Picamera2 / CSI</option><option value="opencv">OpenCV / USB</option>
+      </select></label>
+      <label>摄像头编号<input name="camera_index" type="number" min="0" value="0" required></label>
+      <label>宽度<input name="width" type="number" min="160" value="1280" required></label>
+      <label>高度<input name="height" type="number" min="120" value="720" required></label>
+      <label>目标 FPS<input name="fps" type="number" min="1" max="240" value="60" required></label>
+      <label>曝光值<input name="exposure" type="number" min="0" value="0" required></label>
+      <label>白平衡(K)<input name="white_balance" type="number" min="0" step="100" value="0" required></label>
+      <label>增益<input name="gain" type="number" min="0" step="0.1" value="0" required></label>
+      <button class="button" type="submit">应用参数</button>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="section-title"><h2>性能</h2><span id="frame-count" class="muted">0 帧</span></div>
+    <div class="metrics">
+      <div><span>实际 FPS</span><strong id="actual-fps">-</strong></div>
+      <div><span>平均读取延迟</span><strong id="latency">-</strong></div>
+      <div><span>最大读取延迟</span><strong id="max-latency">-</strong></div>
+      <div><span>帧间隔</span><strong id="interval">-</strong></div>
+      <div><span>估算丢帧</span><strong id="dropped">-</strong></div>
+      <div><span>读取失败</span><strong id="failures">-</strong></div>
+    </div>
+    <div class="actions">
+      <button id="start" class="button" type="button">启动采集</button>
+      <button id="stop" class="button light" type="button" disabled>停止</button>
+      <button id="capture" class="button light" type="button" disabled>保存当前帧</button>
+    </div>
+    <p id="message" class="message"></p>
+  </section>
+  <section class="panel">
+    <div class="section-title"><h2>已保存图像</h2><span id="capture-count" class="muted">0 张</span></div>
+    <div id="captures" class="captures"></div>
+  </section>
+</main>
+<script src="{{ url_for('camera_capture.static', filename='app.js') }}"></script>
+</body>
+</html>

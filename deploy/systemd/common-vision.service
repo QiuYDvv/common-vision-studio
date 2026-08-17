@@ -1,0 +1,42 @@
+[Unit]
+Description=Common Vision Studio
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=commonvision
+Group=commonvision
+SupplementaryGroups=video dialout
+WorkingDirectory=/opt/common-vision/current
+EnvironmentFile=/etc/common-vision/common-vision.env
+Environment=COMMON_VISION_DATA_DIR=/var/lib/common-vision
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStartPre=/opt/common-vision/venv/bin/common-vision-doctor
+ExecStart=/opt/common-vision/venv/bin/common-vision
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGINT
+KillMode=control-group
+TimeoutStopSec=30
+SuccessExitStatus=130 143
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=common-vision
+
+[Install]
+WantedBy=multi-user.target

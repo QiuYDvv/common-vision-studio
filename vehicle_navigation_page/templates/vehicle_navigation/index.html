@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>车辆导航</title>
+  <link rel="stylesheet" href="{{ url_for('vehicle_navigation.static', filename='style.css') }}">
+</head>
+<body data-base-url="{{ base_url }}">
+  <header>
+    <div>
+      <a href="/">← 返回主页面</a>
+      <h1>车辆视觉导航</h1>
+      <p>线路几何、路口与停止线、标记目标和丢线恢复。当前版本只输出诊断结果，不驱动车轮。</p>
+    </div>
+    <div class="actions">
+      <button id="start">启动</button>
+      <button id="stop" class="secondary">停止</button>
+      <button id="reset" class="secondary">复位状态</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="visual card">
+      <div class="section-title"><h2>相机 / 鸟瞰调试</h2><span id="run-state" class="badge">已停止</span></div>
+      <div class="video-wrap"><img id="video" alt="车辆导航调试画面"></div>
+      <div id="error" class="error hidden"></div>
+    </section>
+
+    <section class="metrics">
+      <article class="card metric"><span>中心偏差</span><strong id="offset">—</strong><small id="offset-metric">未标定</small></article>
+      <article class="card metric"><span>航向偏差</span><strong id="heading">—</strong><small>左为正</small></article>
+      <article class="card metric"><span>道路曲率</span><strong id="curvature">—</strong><small id="curvature-metric">归一化</small></article>
+      <article class="card metric"><span>线路置信度</span><strong id="line-confidence">0%</strong><small id="line-state">未检测</small></article>
+      <article class="card metric"><span>处理性能</span><strong id="fps">0 FPS</strong><small id="latency">0 ms</small></article>
+    </section>
+
+    <section class="columns">
+      <article class="card">
+        <h2>路口与指令</h2>
+        <dl>
+          <div><dt>导航状态</dt><dd id="nav-state">idle</dd></div>
+          <div><dt>当前指令</dt><dd id="command" class="command">hold</dd></div>
+          <div><dt>原因</dt><dd id="reason">not_started</dd></div>
+          <div><dt>路口</dt><dd id="intersection">none</dd></div>
+          <div><dt>可行方向</dt><dd id="directions">—</dd></div>
+          <div><dt>停止线</dt><dd id="stop-line">未发现</dd></div>
+        </dl>
+        <div class="route-buttons">
+          <button data-route="left">+ 左转</button>
+          <button data-route="straight">+ 直行</button>
+          <button data-route="right">+ 右转</button>
+          <button id="clear-route" class="secondary">清空</button>
+        </div>
+        <p class="route">路线队列：<code id="route">空</code></p>
+      </article>
+
+      <article class="card">
+        <h2>目标与恢复</h2>
+        <dl>
+          <div><dt>目标</dt><dd id="target">未发现</dd></div>
+          <div><dt>相对方位</dt><dd id="bearing">—</dd></div>
+          <div><dt>距离</dt><dd id="distance">—</dd></div>
+          <div><dt>丢线帧数</dt><dd id="lost-frames">0</dd></div>
+          <div><dt>搜索方向</dt><dd id="search-direction">—</dd></div>
+          <div><dt>控制放行</dt><dd id="control-allowed">否（仅诊断）</dd></div>
+        </dl>
+      </article>
+    </section>
+
+    <section class="card settings">
+      <div class="section-title"><h2>检测参数</h2><button id="save-settings">应用参数</button></div>
+      <div class="form-grid">
+        <label>线路极性<select id="polarity"><option value="dark">深色线</option><option value="bright">浅色线</option><option value="auto">自动</option></select></label>
+        <label>ROI 顶部比例<input id="roi-top" type="number" min="0" max="0.9" step="0.01"></label>
+        <label>置信度阈值<input id="confidence" type="number" min="0" max="1" step="0.01"></label>
+        <label>前视比例<input id="lookahead" type="number" min="0" max="1" step="0.01"></label>
+        <label class="check"><input id="perspective" type="checkbox">启用鸟瞰变换</label>
+        <label class="wide">鸟瞰源点（左上、右上、右下、左下）<input id="source-points" type="text" placeholder="0.38,0.48; 0.62,0.48; 0.92,0.98; 0.08,0.98"></label>
+        <label>地面宽度 m<input id="ground-width" type="number" min="0" step="0.01"></label>
+        <label>地面深度 m<input id="ground-depth" type="number" min="0" step="0.01"></label>
+        <label class="check"><input id="require-calibration" type="checkbox">控制必须匹配相机标定</label>
+        <label class="check"><input id="require-perspective" type="checkbox">控制必须具备米制鸟瞰标定</label>
+        <label class="check"><input id="target-enabled" type="checkbox">检测 QR/ArUco/AprilTag</label>
+        <label>定位标记边长 m<input id="marker-size" type="number" min="0.001" step="0.001"></label>
+      </div>
+      <p class="hint">未完成匹配分辨率的相机标定和米制鸟瞰标定时，页面仍显示归一化结果，但 control_allowed 保持 false。</p>
+    </section>
+  </main>
+  <script src="{{ url_for('vehicle_navigation.static', filename='app.js') }}"></script>
+</body>
+</html>

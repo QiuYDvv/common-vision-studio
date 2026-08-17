@@ -1,0 +1,79 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - name: Verify tag matches package version
+        run: test "${GITHUB_REF_NAME}" = "v$(python -c 'from main_page.version import __version__; print(__version__)')"
+      - run: python -m pytest -q -m "not native and not hardware"
+      - if: matrix.python-version == '3.13'
+        run: python -m ruff check .
+      - if: matrix.python-version == '3.13'
+        run: python -m bandit -q -ll -c pyproject.toml -r .
+      - if: matrix.python-version == '3.13'
+        run: find . -path '*/static/*.js' -type f -print0 | sort -z | xargs -0 -n1 node --check
+      - if: matrix.python-version == '3.13'
+        run: python scripts/package_release.py --output-dir dist-audit
+
+  windows-smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q main_page/tests -m "not native and not hardware"
+      - run: common-vision --version
+      - run: common-vision-doctor --json
+
+  publish:
+    needs: [checks, windows-smoke]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - name: Verify tag matches package version
+        run: test "${GITHUB_REF_NAME}" = "v$(python -c 'from main_page.version import __version__; print(__version__)')"
+      - run: python -m build --outdir dist/python
+      - run: python -m twine check dist/python/*
+      - run: python scripts/package_release.py --output-dir dist/release
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" dist/python/* dist/release/* --generate-notes --verify-tag
+      - name: Publish to PyPI using Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/python

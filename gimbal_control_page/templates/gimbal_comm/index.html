@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>云台通信</title>
+  <link rel="stylesheet" href="{{ url_for('gimbal_comm_page.static', filename='style.css') }}">
+</head>
+<body data-gimbal-base-url="{{ base_url }}">
+  <main class="page">
+    <header class="page-header">
+      <div>
+        <a href="/">公共视觉功能</a>
+        <h1>云台通信</h1>
+        <p>串口、心跳、控制输出和安全状态</p>
+      </div>
+      <span id="state" class="status">未启动</span>
+    </header>
+
+    <section class="panel grid two">
+      <div><span class="label">串口</span><strong id="port">-</strong></div>
+      <div><span class="label">波特率</span><strong id="baudrate">-</strong></div>
+      <div><span class="label">链路</span><strong id="link-state">-</strong></div>
+      <div><span class="label">急停</span><strong id="estop">-</strong></div>
+      <div><span class="label">接收年龄</span><strong id="rx-age">-</strong></div>
+      <div><span class="label">发送失败</span><strong id="send-failures">-</strong></div>
+    </section>
+
+    <section class="panel actions">
+      <button id="exit-control" type="button" class="secondary">&#x9000;&#x51FA;&#x63A7;&#x5236;</button>
+      <button id="start" type="button">启动通信</button>
+      <button id="stop" type="button" class="secondary">停止通信</button>
+      <button id="clear-estop" type="button" class="warning">清除急停</button>
+      <button id="estop-button" type="button" class="danger">立即急停</button>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><h2>手动控制</h2><span id="command-age" class="muted">暂无控制量</span></div>
+      <div class="control-grid">
+        <label>目标角度 (deg)<input id="target-angle-deg" type="number" step="0.01" value="0"></label>
+        <label>目标角速度 (dps)<input id="target-gz-dps" type="number" step="0.01" value="0"></label>
+        <label>右电机目标速度<input id="motor-r-target-velocity" type="number" step="1" value="0"></label>
+        <label>左电机目标速度<input id="motor-l-target-velocity" type="number" step="1" value="0"></label>
+      </div>
+      <div class="checks">
+        <label><input id="enable" type="checkbox"> 允许电机控制</label>
+        <label><input id="laser-authorized" type="checkbox"> 允许激光请求</label>
+        <label><input id="laser-on" type="checkbox" disabled> 请求激光</label>
+      </div>
+      <p class="muted">清除急停后需要重新提交控制量；控制量超过有效期会自动禁用。</p>
+    </section>
+
+    <section class="panel grid two">
+      <div><span class="label">目标角度</span><strong id="target-angle-telemetry">-</strong></div>
+      <div><span class="label">实际角度</span><strong id="actual-angle-telemetry">-</strong></div>
+      <div><span class="label">目标角速度</span><strong id="target-gz-telemetry">-</strong></div>
+      <div><span class="label">实际角速度</span><strong id="actual-gz-telemetry">-</strong></div>
+      <div><span class="label">右电机目标速度</span><strong id="motor-r-target-telemetry">-</strong></div>
+      <div><span class="label">右电机实际速度</span><strong id="motor-r-actual-telemetry">-</strong></div>
+      <div><span class="label">左电机目标速度</span><strong id="motor-l-target-telemetry">-</strong></div>
+      <div><span class="label">左电机实际速度</span><strong id="motor-l-actual-telemetry">-</strong></div>
+      <div><span class="label">状态位</span><strong id="status-flags">-</strong></div>
+      <div><span class="label">运行时间</span><strong id="uptime-ms">-</strong></div>
+      <div><span class="label">最后控制序号</span><strong id="last-control-sequence">-</strong></div>
+      <div class="wide"><span class="label">最近故障</span><strong id="fault">-</strong></div>
+      <div class="wide"><span class="label">最近错误</span><strong id="error">-</strong></div>
+    </section>
+  </main>
+  <script src="{{ url_for('gimbal_comm_page.static', filename='app.js') }}?v=20260728-protocol"></script>
+</body>
+</html>

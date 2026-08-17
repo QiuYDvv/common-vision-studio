@@ -1,0 +1,61 @@
+{
+  "camera": {
+    "index": 0,
+    "width": 1280,
+    "height": 720,
+    "fps": 60,
+    "backend": "opencv",
+    "calibration_path": "camera_calibration_page/outputs/calibration_result.npz",
+    "require_calibration": true,
+    "allow_calibration_scale": true,
+    "synthetic": false
+  },
+  "preprocess": {
+    "roi_enabled": false,
+    "roi_x": 0,
+    "roi_y": 0,
+    "roi_width": 0,
+    "roi_height": 0,
+    "background_enabled": false,
+    "background_path": "",
+    "gamma_enabled": false,
+    "gamma": 1.0,
+    "clahe_enabled": false,
+    "clahe_clip_limit": 2.0,
+    "clahe_tile_grid": 8
+  },
+  "model": {
+    "model_path": "ball_tracking_page/models/balls_ncnn_model",
+    "image_size": 512,
+    "confidence": 0.35,
+    "iou_threshold": 0.7,
+    "mode": "balanced",
+    "detection_interval": 2,
+    "track_scale": 0.5,
+    "ncnn_threads": 2,
+    "ncnn_backend": "cpp",
+    "circle_backend": "cpp"
+  },
+  "control": {
+    "enabled": false,
+    "dry_run": true,
+    "port": "/dev/serial0",
+    "baudrate": 115200,
+    "output_hz": 50.0,
+    "stale_after_seconds": 0.08,
+    "angle_scale_deg": 1.0,
+    "gz_scale_dps": 1.0,
+    "motor_r_velocity": 0,
+    "motor_l_velocity": 0,
+    "min_confidence": 0.35,
+    "deadband": 0.03,
+    "invert_pan": false,
+    "invert_tilt": false,
+    "laser_authorized": false
+  },
+  "display": {
+    "window_name": "Ball Tracking Desktop",
+    "panel_width": 640,
+    "wait_ms": 1
+  }
+}

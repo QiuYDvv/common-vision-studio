@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ status }} · {{ title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span><strong>Common Vision Studio</strong><small>EDGE VISION CONTROL</small></span></a></header>
+  <main class="shell error-shell">
+    <section class="error-card">
+      <span class="error-code">ERROR {{ status }}</span>
+      <h1>{{ title }}</h1>
+      <p>{{ message }}</p>
+      {% if request_id %}<p>请求编号：<code>{{ request_id }}</code></p>{% endif %}
+      <a href="/">返回功能中心</a>
+    </section>
+  </main>
+</body>
+</html>

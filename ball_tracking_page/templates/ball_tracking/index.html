@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>钢球检测追踪</title>
+  <link rel="stylesheet" href="{{ url_for('ball_tracking.static', filename='style.css') }}">
+</head>
+<body data-base="{{ base_url }}">
+<main class="page">
+  <header class="header">
+    <div><h1>钢球检测追踪</h1><p>YOLO 周期校正，光流更新中间帧坐标。</p></div>
+    <div class="header-actions">
+      <span id="connection" class="status">未启动</span>
+      <a class="button light" href="/">返回</a>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div class="section-title"><h2>实时预览</h2><span id="camera-state" class="muted">-</span></div>
+    <div class="video-box">
+      <img id="video" alt="钢球检测追踪画面" hidden>
+      <div id="video-empty">点击启动追踪</div>
+    </div>
+    <p id="camera-error" class="message"></p>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><h2>追踪参数</h2><span id="model-state" class="muted">可选能力未启用 / Optional capability disabled</span></div>
+    <form id="settings-form" class="settings">
+      <label>模式<select name="mode">
+        <option value="performance">Performance</option>
+        <option value="balanced" selected>Balanced</option>
+        <option value="precision">Precision</option>
+      </select></label>
+      <label>模型路径<input name="model_path" type="text" required></label>
+      <label>YOLO 输入尺寸<input name="image_size" type="number" min="32" step="32" required></label>
+      <label>置信度<input name="confidence" type="number" min="0" max="1" step="0.01" required></label>
+      <label>IoU 阈值<input name="iou_threshold" type="number" min="0" max="1" step="0.01" required></label>
+      <label>检测间隔<input name="detection_interval" type="number" min="1" required></label>
+      <label>光流缩放<input name="track_scale" type="number" min="0.01" max="1" step="0.05" required></label>
+      <label>NCNN 后端<select name="ncnn_backend">
+        <option value="ultralytics">Python / Ultralytics</option>
+        <option value="cpp">C++ / NCNN</option>
+      </select></label>
+      <label>NCNN 线程<input name="ncnn_threads" type="number" min="1" max="8" step="1" required></label>
+      <label>圆拟合后端<select name="circle_backend">
+        <option value="python">Python</option>
+        <option value="cpp">C++</option>
+      </select></label>
+      <button class="button" type="submit">应用参数</button>
+    </form>
+    <p id="native-state" class="muted">原生扩展未检查</p>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><h2>运行指标</h2><span id="frame-source" class="muted">-</span></div>
+    <div class="metrics">
+      <div><span>处理 FPS</span><strong id="processing-fps">-</strong></div>
+      <div><span>输入帧编号</span><strong id="input-frame">-</strong></div>
+      <div><span>处理帧数</span><strong id="processed">-</strong></div>
+      <div><span>跳过帧数</span><strong id="skipped">-</strong></div>
+      <div><span>校正请求</span><strong id="corrections">-</strong></div>
+      <div><span>目标数量</span><strong id="ball-count">-</strong></div>
+    </div>
+    <div class="actions">
+      <button id="start" class="button" type="button">启动追踪</button>
+      <button id="stop" class="button light" type="button" disabled>停止</button>
+    </div>
+    <p id="message" class="message"></p>
+  </section>
+
+  <section class="panel">
+    <div class="section-title"><h2>当前目标</h2><span id="quality" class="muted">光流质量 -</span></div>
+    <div class="table-wrap">
+      <table class="targets"><thead><tr><th>稳定 ID</th><th>生命周期</th><th>中心坐标</th><th>半径</th><th>模型置信</th><th>测量质量</th><th>来源</th></tr></thead>
+      <tbody id="targets"><tr><td colspan="7" class="muted">暂无检测结果</td></tr></tbody></table>
+    </div>
+  </section>
+</main>
+<script src="{{ url_for('ball_tracking.static', filename='app.js') }}"></script>
+</body>
+</html>

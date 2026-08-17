@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m ruff check .
+      - run: python -m bandit -q -ll -c pyproject.toml -r .
+      - run: node --check main_page/static/dashboard.js
+      - run: python scripts/package_release.py --output-dir dist-audit
+
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q -m "not native and not hardware"
+
+  windows-smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q main_page/tests -m "not native and not hardware"
+      - run: common-vision --help
+      - run: common-vision-doctor --json
+      - name: Start the safe demo and verify its banner
+        shell: pwsh
+        run: |
+          $demo = Start-Process common-vision -ArgumentList "--demo", "--port", "5027" -PassThru -WindowStyle Hidden
+          try {
+            $ready = $false
+            for ($attempt = 0; $attempt -lt 20; $attempt++) {
+              Start-Sleep -Milliseconds 500
+              try {
+                $response = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:5027/ -TimeoutSec 2
+                if ($response.StatusCode -eq 200 -and $response.Content -match "DEMO / SYNTHETIC") {
+                  $ready = $true
+                  break
+                }
+              } catch {}
+            }
+            if (-not $ready) { throw "Safe demo did not become ready" }
+          } finally {
+            Stop-Process -Id $demo.Id -Force -ErrorAction SilentlyContinue
+          }
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m build
+      - run: python -m twine check dist/*
+      - run: python scripts/package_release.py --output-dir dist/release
+      - name: Smoke-test wheel in a clean environment
+        run: |
+          python -m venv wheelcheck
+          wheelcheck/bin/python -m pip install dist/*.whl
+          wheelcheck/bin/common-vision --version
+          wheelcheck/bin/common-vision-doctor --json
+          wheelcheck/bin/python -c "from main_page.app import build_runtime_app; from main_page.runtime import RuntimeSettings; app=build_runtime_app(RuntimeSettings(demo=True)); assert app.test_client().get('/').status_code == 200; app.extensions['common_vision_runtime'].close()"
