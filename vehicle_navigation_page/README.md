@@ -6,7 +6,7 @@
 
 ## 启动
 
-在 `common_vision_fund` 目录执行：
+在 `common-vision-studio` 目录执行：
 
 ```bash
 python -B -m main_page.app --camera-backend opencv --host 0.0.0.0 --port 5000

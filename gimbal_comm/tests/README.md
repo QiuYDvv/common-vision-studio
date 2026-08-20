@@ -8,7 +8,7 @@
 
 ## 运行测试
 
-在 `common_vision_fund` 目录安装运行依赖：
+在 `common-vision-studio` 目录安装运行依赖：
 
 ```bash
 python -m pip install -r requirements-dev.txt

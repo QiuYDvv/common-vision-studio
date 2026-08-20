@@ -12,7 +12,7 @@
 
 ## 启动
 
-在 `common_vision_fund` 目录执行：
+在 `common-vision-studio` 目录执行：
 
 ```bash
 python -m a4_vision_desktop.main \

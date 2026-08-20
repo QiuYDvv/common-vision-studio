@@ -16,5 +16,14 @@ common-vision --demo
 `common-vision-studio[production]`，通过 `--data-dir` 或
 `COMMON_VISION_DATA_DIR` 指定持久数据目录，并先运行 `common-vision-doctor`。
 
+Windows 默认选择 OpenCV 摄像头后端，可直接试用 USB 摄像头：
+
+```powershell
+common-vision-doctor
+common-vision --camera-index 0
+```
+
+树莓派 CSI 摄像头请显式添加 `--camera-backend picamera2`。
+
 旧源码目录中的设备数据不会自动移动。可以暂时把 `COMMON_VISION_DATA_DIR`
 设置为旧项目根目录，再按 Doctor 提示复制到新的应用数据目录。

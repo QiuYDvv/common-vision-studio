@@ -1,13 +1,19 @@
 # 公共视觉功能主页面
 
-这是 `common_vision_fund` 的网站入口，负责提供根路径 `/` 和注册各个功能页面。
+这是 `common-vision-studio` 的网站入口，负责提供根路径 `/` 和注册各个功能页面。
 
 ## 启动
 
-在 `common_vision_fund` 目录执行：
+在 `common-vision-studio` 目录执行。Windows 或普通 USB 摄像头使用 OpenCV：
 
 ```powershell
 python -m pip install -r requirements.txt
+python -m main_page.app --camera-backend opencv --camera-index 0 --host 127.0.0.1 --port 5000
+```
+
+树莓派 CSI 摄像头使用 Picamera2：
+
+```bash
 python -m main_page.app --camera-backend picamera2 --camera-index 0 --host 0.0.0.0 --port 5000
 ```
 

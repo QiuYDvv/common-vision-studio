@@ -14,7 +14,7 @@
 
 ## 使用
 
-在 `common_vision_fund` 目录启动主服务，浏览器访问：
+在 `common-vision-studio` 目录启动主服务，浏览器访问：
 
 ```text
 http://127.0.0.1:5000/world-measurement/

@@ -1,10 +1,10 @@
 # 钢球检测追踪页面
 
-本页面将混合检测算法接入 `common_vision_fund`：YOLO 周期校正，非校正帧使用金字塔 LK 光流更新坐标；检测帧同时保留框关联、圆形 RANSAC 精修和缓存复用逻辑。模型推理和圆拟合分别支持 Python 回退与可选的 C++ 原生后端。
+本页面将混合检测算法接入 `common-vision-studio`：YOLO 周期校正，非校正帧使用金字塔 LK 光流更新坐标；检测帧同时保留框关联、圆形 RANSAC 精修和缓存复用逻辑。模型推理和圆拟合分别支持 Python 回退与可选的 C++ 原生后端。
 
 ## 启动
 
-在 `common_vision_fund` 目录执行：
+在 `common-vision-studio` 目录执行：
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -28,6 +28,8 @@ python -m main_page.app --synthetic --camera-backend opencv --port 5000
 ## 模型
 
 默认模型路径为 `ball_tracking_page/models/balls_ncnn_model/`。部署时需要复制完整的 NCNN 导出目录，至少包含 `model.ncnn.param`、`model.ncnn.bin` 和 `metadata.yaml`。也可以通过网页参数或主入口的 `--tracking-model` 指定其他路径。
+
+模型路径不存在时，启动接口会返回 HTTP 409，并保持追踪线程和共享摄像头关闭；先安装模型或修正路径后再启动。
 
 ## C++ 后端
 

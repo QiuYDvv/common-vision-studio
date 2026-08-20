@@ -4,8 +4,9 @@ import time
 
 import numpy as np
 import pytest
+from flask import Flask
 
-from ball_tracking_page.app import BallTrackingService, TrackingSettings
+from ball_tracking_page.app import BallTrackingService, TrackingSettings, create_blueprint
 from ball_tracking_page.core.models import AdaptiveFrameDetection
 from camera_capture_page.app import CameraCaptureService, CaptureSettings
 
@@ -151,6 +152,25 @@ def test_status_is_json_ready_without_loading_model(tmp_path) -> None:
     assert status["running"] is False
     assert status["model_exists"] is False
     assert status["result"] is None
+
+
+def test_start_rejects_missing_model_before_acquiring_camera(tmp_path) -> None:
+    camera = CameraCaptureService(synthetic=True)
+    missing_model = tmp_path / "missing-model"
+    service = BallTrackingService(
+        camera,
+        TrackingSettings(model_path=str(missing_model)),
+    )
+    app = Flask(__name__)
+    app.register_blueprint(create_blueprint(service))
+
+    response = app.test_client().post("/ball-tracking/api/start")
+
+    assert response.status_code == 409
+    assert "钢球追踪模型不存在" in response.get_json()["error"]
+    assert service.running is False
+    assert service.detector is None
+    assert camera.status()["running"] is False
 
 
 def test_stale_result_cannot_remain_control_valid(tmp_path) -> None:

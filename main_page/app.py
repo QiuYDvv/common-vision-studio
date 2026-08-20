@@ -31,7 +31,7 @@ from record_replay_page.app import create_blueprint as create_record_replay_blue
 from record_replay_page.service import RecordReplayService
 from target_recognition_page.app import RecognitionSettings, TargetRecognitionService
 from target_recognition_page.app import create_blueprint as create_recognition_blueprint
-from vehicle_navigation_page.app import VehicleNavigationService
+from vehicle_navigation_page.app import VehicleNavigationService, VehicleNavigationSettings
 from vehicle_navigation_page.app import (
     create_blueprint as create_vehicle_navigation_blueprint,
 )
@@ -215,7 +215,12 @@ def build_runtime_app(
         model_roots=[paths.recognition_models, paths.tracking_models],
     )
     preprocess_service = ImagePreprocessService(camera_service=capture_service, profile_dir=paths.preprocess_profiles)
-    vehicle_navigation_service = VehicleNavigationService(capture_service)
+    vehicle_navigation_service = VehicleNavigationService(
+        capture_service,
+        VehicleNavigationSettings(
+            camera_calibration_path=str(paths.path(settings.world_calibration)),
+        ),
+    )
     world_measurement_service = WorldMeasurementService(
         capture_service,
         WorldMeasurementSettings(
