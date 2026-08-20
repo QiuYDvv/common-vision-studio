@@ -10,7 +10,7 @@ Linux USB 摄像头使用 `CAP_V4L2` 并优先请求 `MJPG`，减少高分辨率
 
 ## 树莓派运行
 
-在 `common_vision_fund` 目录执行：
+在 `common-vision-studio` 目录执行：
 
 ```bash
 python -m ball_tracking_desktop --config ball_tracking_desktop/config/default.json

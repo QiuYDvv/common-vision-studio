@@ -203,6 +203,9 @@ class BallTrackingService:
     def start(self) -> dict[str, Any]:
         if self.running:
             return self.status()
+        model_path = self._model_path()
+        if not model_path.exists():
+            raise RuntimeError(f"钢球追踪模型不存在：{model_path}")
         self._reset_runtime()
         self.detector = self._new_detector()
         self.stop_event.clear()
@@ -411,7 +414,7 @@ def create_blueprint(service: BallTrackingService) -> Blueprint:
     page.add_url_rule("/video_feed", "video_feed", lambda: Response(service.frames(), mimetype="multipart/x-mixed-replace; boundary=frame"))
     page.add_url_rule("/api/status", "status", lambda: jsonify(service.status()))
     page.add_url_rule("/api/health", "health", lambda: jsonify({"ok": True, "running": service.running}))
-    page.add_url_rule("/api/start", "start", lambda: action(service.start), methods=["POST"])
+    page.add_url_rule("/api/start", "start", lambda: action(service.start, error=409), methods=["POST"])
     page.add_url_rule("/api/stop", "stop", lambda: action(service.stop), methods=["POST"])
     page.add_url_rule("/api/settings", "settings", lambda: action(
         lambda: {"settings": service.update_settings(request.get_json(silent=True) or {})}), methods=["POST"]

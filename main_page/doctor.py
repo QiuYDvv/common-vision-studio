@@ -8,6 +8,7 @@ import json
 import os
 import platform
 import shutil
+import subprocess
 import sys
 import tempfile
 from dataclasses import asdict, dataclass
@@ -66,6 +67,101 @@ def _writable_check(root: Path, relative: str) -> Check:
     except OSError as exc:
         return Check(f"writable:{relative}", False, "critical", f"{relative} 不可写：{exc}", "修正服务用户和目录权限")
     return Check(f"writable:{relative}", True, "critical", f"{relative} 可写")
+
+
+def _operating_system() -> str:
+    return os.name
+
+
+def _serial_devices(system_name: str) -> tuple[list[str], str | None]:
+    try:
+        from serial.tools import list_ports
+
+        devices = {port.device for port in list_ports.comports() if port.device}
+    except (ImportError, OSError, RuntimeError) as exc:
+        return [], str(exc)
+
+    if system_name == "posix":
+        devices.update(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+        devices.update(glob.glob("/dev/serial/by-id/*") + glob.glob("/dev/serial/by-path/*"))
+    return sorted(devices), None
+
+
+def _windows_camera_devices() -> tuple[list[str], str | None]:
+    """Enumerate Windows PnP camera names without opening a video stream."""
+
+    powershell = shutil.which("powershell.exe") or shutil.which("powershell")
+    if powershell is None:
+        return [], "PowerShell not found"
+    script = (
+        "$ErrorActionPreference = 'Stop'; "
+        "[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); "
+        "$devices = @(Get-CimInstance Win32_PnPEntity "
+        "-Filter \"PNPClass='Camera' OR PNPClass='Image'\" | "
+        "ForEach-Object { $_.Name } | Where-Object { $_ }); "
+        "ConvertTo-Json -Compress -InputObject $devices"
+    )
+    try:
+        completed = subprocess.run(
+            [powershell, "-NoProfile", "-NonInteractive", "-Command", script],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=5,
+            check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        return [], str(exc)
+    if completed.returncode != 0:
+        detail = completed.stderr.strip() or f"PowerShell exited with {completed.returncode}"
+        return [], detail[:240]
+    try:
+        payload = json.loads(completed.stdout.strip() or "[]")
+    except json.JSONDecodeError as exc:
+        return [], f"invalid PowerShell output: {exc}"
+    if isinstance(payload, str):
+        payload = [payload]
+    if not isinstance(payload, list):
+        return [], "unexpected PowerShell output"
+    return sorted({str(name).strip() for name in payload if str(name).strip()}), None
+
+
+def _device_checks(settings: RuntimeSettings | None) -> list[Check]:
+    system_name = _operating_system()
+    if system_name == "nt":
+        cameras, camera_error = _windows_camera_devices()
+    elif system_name == "posix":
+        cameras = sorted(glob.glob("/dev/video*"))
+        camera_error = None
+    else:
+        cameras, camera_error = [], f"unsupported platform: {system_name}"
+
+    serial_ports, serial_error = _serial_devices(system_name)
+    camera_detail = ", ".join(cameras) if cameras else "none"
+    if camera_error:
+        camera_detail = f"{camera_detail}（枚举失败：{camera_error}）"
+    serial_detail = ", ".join(serial_ports) if serial_ports else "none"
+    if serial_error:
+        serial_detail = f"{serial_detail}（枚举失败：{serial_error}）"
+    synthetic = bool(settings and settings.synthetic)
+    return [
+        Check(
+            "camera_devices",
+            bool(cameras) or synthetic,
+            "warning",
+            f"相机设备：{camera_detail}",
+            None if cameras or synthetic else "连接摄像头，或使用合成模式进行软件验收",
+        ),
+        Check(
+            "serial_devices",
+            bool(serial_ports),
+            "warning",
+            f"串口设备：{serial_detail}",
+            None if serial_ports else "仅在需要真实云台控制时连接串口",
+        ),
+    ]
 
 
 def collect_checks() -> list[Check]:
@@ -170,11 +266,7 @@ def collect_checks() -> list[Check]:
     native_candidates = list((PROJECT_ROOT / "ball_tracking_page/core").glob(f"_ncnn_cpp{native_suffix}"))
     checks.append(Check("native_backend", bool(native_candidates), "warning", f"本机原生后端：{len(native_candidates)} 个候选", None if native_candidates else "需要 C++ 加速时在目标设备重新编译"))
 
-    if os.name == "posix":
-        cameras = sorted(glob.glob("/dev/video*"))
-        serial_ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*") + glob.glob("/dev/serial*"))
-        checks.append(Check("camera_devices", bool(cameras) or bool(settings and settings.synthetic), "warning", f"相机设备：{', '.join(cameras) if cameras else 'none'}", None if cameras else "连接摄像头，或使用合成模式进行软件验收"))
-        checks.append(Check("serial_devices", bool(serial_ports), "warning", f"串口设备：{', '.join(serial_ports) if serial_ports else 'none'}", None if serial_ports else "仅在需要真实云台控制时连接串口"))
+    checks.extend(_device_checks(settings))
     return checks
 
 

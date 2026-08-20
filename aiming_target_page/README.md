@@ -1,10 +1,10 @@
 # A4 靶纸瞄准页面
 
-该页面将 `aiming_target` 的靶框检测、A4 平面映射、靶心/时间圆环规划、激光参考点、激光光斑检测和二维 PD 控制迁移到 `common_vision_fund`。
+该页面将 `aiming_target` 的靶框检测、A4 平面映射、靶心/时间圆环规划、激光参考点、激光光斑检测和二维 PD 控制迁移到 `common-vision-studio`。
 
 ## 启动
 
-在 `common_vision_fund` 目录执行：
+在 `common-vision-studio` 目录执行：
 
 ```bash
 python -m main_page.app --camera-backend opencv --host 0.0.0.0 --port 5000

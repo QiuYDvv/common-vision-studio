@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import platform
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import Any, TypeVar
@@ -13,6 +14,13 @@ from gimbal_comm.config import default_serial_port
 from .paths import default_data_dir
 
 T = TypeVar("T")
+
+
+def default_camera_backend(system: str | None = None) -> str:
+    """Choose a backend that is available on the current desktop platform."""
+
+    current_system = platform.system() if system is None else system
+    return "opencv" if current_system in {"Windows", "Darwin"} else "picamera2"
 
 
 def _value(name: str, default: T, cast: Callable[[str], T]) -> T:
@@ -38,7 +46,7 @@ class RuntimeSettings:
     port: int = 5000
     server: str = "auto"
     camera_index: int = 0
-    camera_backend: str = "picamera2"
+    camera_backend: str = default_camera_backend()
     width: int = 1280
     height: int = 720
     camera_fps: float = 60.0
@@ -98,7 +106,7 @@ class RuntimeSettings:
             port=_value("COMMON_VISION_PORT", 5000, int),
             server=os.getenv("COMMON_VISION_SERVER", "auto").strip().lower(),
             camera_index=_value("COMMON_VISION_CAMERA_INDEX", 0, int),
-            camera_backend=os.getenv("COMMON_VISION_CAMERA_BACKEND", "picamera2").strip().lower(),
+            camera_backend=os.getenv("COMMON_VISION_CAMERA_BACKEND", default_camera_backend()).strip().lower(),
             width=_value("COMMON_VISION_CAMERA_WIDTH", 1280, int),
             height=_value("COMMON_VISION_CAMERA_HEIGHT", 720, int),
             camera_fps=_value("COMMON_VISION_CAMERA_FPS", 60.0, float),

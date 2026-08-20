@@ -24,10 +24,16 @@ http://127.0.0.1:5000/camera-capture/
 
 ## 运行
 
-在 `common_vision_fund` 目录执行：
+在 `common-vision-studio` 目录执行。Windows 或普通 USB 摄像头使用 OpenCV：
 
 ```powershell
-python -m main_page.app --camera-backend picamera2 --host 0.0.0.0 --port 5000
+python -m main_page.app --camera-backend opencv --camera-index 0 --host 127.0.0.1 --port 5000
+```
+
+树莓派 CSI 摄像头使用 Picamera2：
+
+```bash
+python -m main_page.app --camera-backend picamera2 --camera-index 0 --host 0.0.0.0 --port 5000
 ```
 
 无摄像头时使用主入口的合成帧模式：

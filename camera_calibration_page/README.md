@@ -1,13 +1,19 @@
 # 浏览器相机标定页面
 
-这是 `common_vision_fund` 下的相机标定分页面，结合了 `camera_calibration` 的棋盘格检测和 `browser_stream` 的浏览器视频流。页面可以完成实时预览、采集照片、删除指定照片、撤销最近照片、清空照片和执行标定。
+这是 `common-vision-studio` 下的相机标定分页面，结合了 `camera_calibration` 的棋盘格检测和 `browser_stream` 的浏览器视频流。页面可以完成实时预览、采集照片、删除指定照片、撤销最近照片、清空照片和执行标定。
 
 ## 启动
 
-推荐从 `common_vision_fund` 目录通过主页面入口启动：
+推荐从 `common-vision-studio` 目录通过主页面入口启动。Windows 或普通 USB 摄像头使用 OpenCV：
 
 ```powershell
 python -m pip install -r camera_calibration_page/requirements.txt
+python -m main_page.app --camera-backend opencv --camera-index 0 --host 127.0.0.1 --port 5000
+```
+
+树莓派 CSI 摄像头使用 Picamera2：
+
+```bash
 python -m main_page.app --camera-backend picamera2 --camera-index 0 --host 0.0.0.0 --port 5000
 ```
 

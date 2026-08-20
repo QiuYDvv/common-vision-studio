@@ -39,6 +39,16 @@ common-vision-doctor
 common-vision --data-dir /srv/common-vision-data --camera-backend opencv
 ```
 
+On Windows, OpenCV is selected as the default camera backend. A local USB-camera
+smoke test can therefore use:
+
+```powershell
+common-vision-doctor
+common-vision --camera-index 0
+```
+
+Raspberry Pi CSI cameras should select `--camera-backend picamera2` explicitly.
+
 Do not expose the service outside loopback without an access token and TLS proxy.
 Real motors, gimbals, and lasers require physical isolation, a hardware E-stop, and
 the acceptance procedure documented in `zh-CN/ACCEPTANCE.md`.

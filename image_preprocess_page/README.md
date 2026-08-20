@@ -4,7 +4,7 @@
 
 ## 启动
 
-在 `common_vision_fund` 目录执行：
+在 `common-vision-studio` 目录执行：
 
 ```powershell
 python -m main_page.app --synthetic --camera-backend opencv --port 5000

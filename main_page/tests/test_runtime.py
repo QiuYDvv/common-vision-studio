@@ -9,11 +9,12 @@ import serial
 
 from camera_capture_page import app as camera_capture_module
 from gimbal_comm.mock_transport import MockTransport
+from main_page import doctor as doctor_module
 from main_page.app import build_runtime_app
 from main_page.doctor import report
 from main_page.paths import RuntimePaths, default_data_dir
 from main_page.platform import PlatformSettings
-from main_page.runtime import RuntimeSettings, argument_parser
+from main_page.runtime import RuntimeSettings, argument_parser, default_camera_backend
 from scripts.package_release import PROJECT_ROOT, build
 
 
@@ -30,6 +31,15 @@ def test_runtime_environment_and_cli_override(monkeypatch) -> None:
     settings = RuntimeSettings.from_namespace(args)
     assert settings.width == 800
     assert settings.synthetic is False
+
+
+def test_default_camera_backend_matches_host_platform(monkeypatch) -> None:
+    assert default_camera_backend("Windows") == "opencv"
+    assert default_camera_backend("Darwin") == "opencv"
+    assert default_camera_backend("Linux") == "picamera2"
+    monkeypatch.delenv("COMMON_VISION_CAMERA_BACKEND", raising=False)
+    assert RuntimeSettings().camera_backend == default_camera_backend()
+    assert RuntimeSettings.from_env().camera_backend == default_camera_backend()
 
 
 def test_demo_mode_overrides_every_hardware_setting(tmp_path: Path) -> None:
@@ -103,6 +113,24 @@ def test_complete_app_smoke_in_synthetic_mode() -> None:
         app.extensions["common_vision_runtime"].close()
 
 
+def test_navigation_calibration_uses_runtime_data_root(tmp_path: Path) -> None:
+    calibration = "calibration/custom-result.npz"
+    app = build_runtime_app(
+        RuntimeSettings(
+            synthetic=True,
+            camera_backend="opencv",
+            data_dir=str(tmp_path),
+            world_calibration=calibration,
+        ),
+        PlatformSettings(environment="test", access_log=False, json_logs=False),
+    )
+    try:
+        navigation = app.extensions["common_vision_services"]["vehicle_navigation"]
+        assert Path(navigation.status()["calibration"]["path"]) == (tmp_path / calibration).resolve()
+    finally:
+        app.extensions["common_vision_runtime"].close()
+
+
 def test_demo_app_never_opens_camera_or_serial(tmp_path: Path, monkeypatch) -> None:
     def reject_hardware(*_args, **_kwargs):
         raise AssertionError("demo attempted to open physical hardware")
@@ -140,6 +168,27 @@ def test_doctor_report_has_machine_readable_summary(tmp_path: Path, monkeypatch)
     assert payload["version"] == "1.2.0"
     assert payload["summary"]["checks"] == len(payload["checks"])
     assert any(item["key"] == "configuration" for item in payload["checks"])
+
+
+def test_doctor_reports_windows_camera_and_serial_devices(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("COMMON_VISION_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(doctor_module, "_operating_system", lambda: "nt")
+    monkeypatch.setattr(
+        doctor_module,
+        "_windows_camera_devices",
+        lambda: (["USB Test Camera"], None),
+    )
+    monkeypatch.setattr(
+        doctor_module,
+        "_serial_devices",
+        lambda _system_name: (["COM7"], None),
+    )
+
+    checks = {item.key: item for item in doctor_module.collect_checks()}
+    assert checks["camera_devices"].ok is True
+    assert "USB Test Camera" in checks["camera_devices"].message
+    assert checks["serial_devices"].ok is True
+    assert "COM7" in checks["serial_devices"].message
 
 
 def test_release_builder_excludes_untracked_runtime_files(tmp_path) -> None:
