@@ -122,6 +122,7 @@ def test_demo_app_never_opens_camera_or_serial(tmp_path: Path, monkeypatch) -> N
         response = app.test_client().get("/")
         assert response.status_code == 200
         assert b"DEMO / SYNTHETIC" in response.data
+        assert b"Synthetic target recognition scene" in response.data
 
         camera = app.extensions["common_vision_services"]["camera_capture"].local_service
         camera.start()
@@ -130,6 +131,39 @@ def test_demo_app_never_opens_camera_or_serial(tmp_path: Path, monkeypatch) -> N
             sleep(0.01)
         assert camera.active_backend == "synthetic"
         assert camera.latest_frame_copy() is not None
+    finally:
+        app.extensions["common_vision_runtime"].close()
+
+
+def test_demo_page_exposes_the_complete_synthetic_safety_contract(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    def reject_hardware(*_args, **_kwargs):
+        raise AssertionError("demo attempted to open physical hardware")
+
+    monkeypatch.setattr(camera_capture_module.cv2, "VideoCapture", reject_hardware)
+    monkeypatch.setattr(serial, "Serial", reject_hardware)
+    app = build_runtime_app(
+        RuntimeSettings(demo=True, data_dir=str(tmp_path)),
+        PlatformSettings(environment="production", access_log=False, json_logs=False),
+    )
+    try:
+        response = app.test_client().get("/")
+
+        assert response.status_code == 200
+        for marker in (
+            b"DEMO / SYNTHETIC",
+            b"Synthetic target recognition scene",
+            b"640",
+            b"360",
+            b"3",
+            b"synthetic frame only",
+            b"serial disabled",
+            b"gimbal disabled",
+            b"laser disabled",
+        ):
+            assert marker in response.data
     finally:
         app.extensions["common_vision_runtime"].close()
 

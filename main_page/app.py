@@ -46,6 +46,7 @@ from .console import configure_utf8_stdio
 from .paths import RuntimePaths
 from .platform import MODULES, PlatformSettings, configure_logging, register_platform
 from .runtime import RuntimeSettings, argument_parser
+from .synthetic_demo import build_synthetic_demo_scene
 from .version import __version__
 
 
@@ -139,6 +140,11 @@ def create_app(
             "home.html",
             modules=MODULES,
             product=platform_settings.public(),
+            synthetic_demo_scene=(
+                build_synthetic_demo_scene()
+                if platform_settings.environment == "demo"
+                else None
+            ),
         )
 
     return app

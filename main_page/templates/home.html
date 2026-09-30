@@ -48,6 +48,26 @@
       </aside>
     </section>
 
+    {% if synthetic_demo_scene %}
+    <section class="demo-scene" aria-labelledby="demo-scene-title">
+      <div>
+        <p class="eyebrow">{{ synthetic_demo_scene.label }}</p>
+        <h2 id="demo-scene-title">{{ synthetic_demo_scene.title }}</h2>
+        <p>
+          A deterministic {{ synthetic_demo_scene.workflow }} scene runs from
+          generated pixels only. It never enables a real camera, serial port,
+          gimbal, or laser output.
+        </p>
+      </div>
+      <dl class="demo-scene-grid">
+        <div><dt>Resolution</dt><dd>{{ synthetic_demo_scene.resolution.width }} × {{ synthetic_demo_scene.resolution.height }}</dd></div>
+        <div><dt>Objects</dt><dd>{{ synthetic_demo_scene.objects|length }}</dd></div>
+        <div><dt>Camera</dt><dd>{{ synthetic_demo_scene.safety.camera }}</dd></div>
+        <div><dt>Outputs</dt><dd>serial {{ synthetic_demo_scene.safety.serial }}, gimbal {{ synthetic_demo_scene.safety.gimbal }}, laser {{ synthetic_demo_scene.safety.laser }}</dd></div>
+      </dl>
+    </section>
+    {% endif %}
+
     <section class="workspace" aria-labelledby="workspace-title">
       <div class="section-heading">
         <div><p class="eyebrow">WORKSPACE</p><h2 id="workspace-title">功能中心</h2></div>
